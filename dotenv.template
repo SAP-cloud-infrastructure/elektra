@@ -85,6 +85,14 @@ ENFORCE_NATURAL_USER_LOGIN=false # Production: set to true
 # When false, the password login form is disabled (SSO-only). Password sync stays available.
 MONSOON_OPENSTACK_PASSWORD_AUTH_ALLOWED=true # Production: set to false for SSO-only regions
 
+# Federation/WebSSO login settings
+# Template for the Keystone WebSSO auth URL. Placeholders {region}, {idp_name} and {protocol}
+# are substituted at runtime from MONSOON_DASHBOARD_REGION and the domain config.
+# FEDERATION_WEBSSO_URL_TEMPLATE=https://identity.{region}.example.com/v3/auth/OS-FEDERATION/identity_providers/{idp_name}/protocols/{protocol}/websso?origin=https://dashboard.{region}.example.com/verify-auth-token
+
+# Dev-only: override the WebSSO auth URL directly (takes precedence over FEDERATION_WEBSSO_URL_TEMPLATE).
+# FEDERATION_CUSTOM_AUTH_URL=https://identity.example.com/v3/auth/OS-FEDERATION/...
+
 # MONSOON_DASHBOARD_MAIL_SERVER="<your-server>"
 
 # CAM base URL
