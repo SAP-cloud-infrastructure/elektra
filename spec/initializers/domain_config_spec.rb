@@ -62,11 +62,11 @@ test_config = {
 
 describe DomainConfig do
   # Mock Rails.logger to avoid dependency issues during testing
-  before(:all) do
+  before(:each) do
     unless defined?(Rails)
       stub_const('Rails', double('Rails'))
-      allow(Rails).to receive(:logger).and_return(double('Logger', info: nil))
     end
+    allow(Rails).to receive(:logger).and_return(double('Logger', debug: nil, info: nil))
   end
 
   it 'contains a class variable domain_config_file' do
@@ -319,6 +319,13 @@ describe DomainConfig do
       it 'returns overridden federation_protocol for specific marioworld domain' do
         config = DomainConfig.new('marioworld-and-luigi-test')
         expect(config.federation_protocol).to eq('saml2') # from marioworld child config
+      end
+    end
+
+    describe '#federation_custom_auth_url' do
+      it 'returns nil when not configured' do
+        config = DomainConfig.new('regular-domain')
+        expect(config.federation_custom_auth_url).to be_nil
       end
     end
 

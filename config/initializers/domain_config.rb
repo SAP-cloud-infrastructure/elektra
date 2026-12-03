@@ -1,4 +1,5 @@
 require 'yaml'
+require 'uri'
 
 # there are unit tests for this file. Have a look at elektra/spec/initializers/domain_config_spec.rb
 
@@ -107,6 +108,13 @@ class DomainConfig
   # The federation protocol used by the identity provider (protocols/<protocol>).
   def federation_protocol
     @domain_config.fetch('federation_protocol', 'openid')
+  end
+
+  # Optional custom WebSSO auth URL for the domain's federated login flow.
+  # When set, it replaces the auto-constructed Keystone WebSSO URL entirely
+  # (the &idp= param is still appended if idp? is configured).
+  def federation_custom_auth_url
+    @domain_config.fetch('federation_custom_auth_url', nil)
   end
 
   def group_management?

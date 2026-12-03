@@ -3,13 +3,13 @@
 # HowTo use this template?
 # ========================
 # Plan A: To create a running .env you have to check the secrets in our vault
-# Plan B: When you are luckily working on workspaces you can run "render-dotenv --env elektra --region qa-de-1" 
+# Plan B: When you are luckily working on workspaces you can run "render-dotenv --env elektra --region qa-de-1"
+#         For proxy mode add "--file dotenv.template" (same file, uncomment the proxy section below)
 
-# On workspaces enter elektra environment in two terminals and start elektra components 
-# 1. start-rails 
+# On workspaces enter elektra environment in two terminals and start elektra components
+# 1. start-rails
 # 2. start-js
-
-# NOTE: if this file is changed please update also the env.proxy.template file
+# Optional: start-dev-proxy (if you want to trace backend calls, see proxy section below)
 
 # RAILS
 PORT=3000
@@ -39,15 +39,9 @@ MONSOON_DASHBOARD_AVATAR_URL='https://www.gravatar.com/avatar/#{Digest::MD5.hexd
 # TRUSTED_IP=localhost
 
 # defaults to true, should not be disabled in production
-# disable SSL if you use dev-proxy!
 # ELEKTRA_SSL_VERIFY_PEER=false
-
-# enable proxy for backend api calls
-# to start proxy run "start-dev-proxy" in the development environment
-# http_proxy=http://localhost:8888
-# HTTP_PROXY=http://localhost:8888
-# https_proxy=http://localhost:8888
-# HTTPS_PROXY=http://localhost:8888
+# Proxy mode: disable SSL verification (mitmproxy intercepts HTTPS)
+# ELEKTRA_SSL_VERIFY_PEER=false
 
 # debug excon api communication, default false.
 # EXCON_DEBUG=true
@@ -85,7 +79,24 @@ ENFORCE_NATURAL_USER_LOGIN=false # Production: set to true
 # When false, the password login form is disabled (SSO-only). Password sync stays available.
 MONSOON_OPENSTACK_PASSWORD_AUTH_ALLOWED=true # Production: set to false for SSO-only regions
 
+# Federation/WebSSO login settings
+# Template for the Keystone WebSSO auth URL. Placeholders {region}, {idp_name} and {protocol}
+# are substituted at runtime from MONSOON_DASHBOARD_REGION and the domain config.
+# FEDERATION_WEBSSO_URL_TEMPLATE=https://identity.{region}.example.com/v3/auth/OS-FEDERATION/identity_providers/{idp_name}/protocols/{protocol}/websso?origin=https://dashboard.{region}.example.com/verify-auth-token
+
+# Dev-only: override the WebSSO auth URL directly (takes precedence over FEDERATION_WEBSSO_URL_TEMPLATE).
+# FEDERATION_CUSTOM_AUTH_URL=https://identity.example.com/v3/auth/OS-FEDERATION/...
+
 # MONSOON_DASHBOARD_MAIL_SERVER="<your-server>"
 
 # CAM base URL
 # MONSOON_DASHBOARD_CAM_URL="<cam-url>"
+
+# =============================================================================
+# PROXY MODE — uncomment this section to trace backend API calls via mitmproxy.
+# Run "start-dev-proxy" as a third terminal alongside start-rails and start-js.
+# =============================================================================
+# http_proxy=http://localhost:8888
+# HTTP_PROXY=http://localhost:8888
+# https_proxy=http://localhost:8888
+# HTTPS_PROXY=http://localhost:8888

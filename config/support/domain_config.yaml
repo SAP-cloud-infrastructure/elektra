@@ -84,6 +84,10 @@
 #   federation_protocol    Federation protocol used by the identity provider, used as the
 #                          `protocols/<federation_protocol>` segment of the WebSSO auth URL.
 #                          Default: "openid". (federation login view)
+#   federation_custom_auth_url  Optional. When set, replaces the auto-constructed Keystone
+#                          WebSSO auth URL entirely. The &idp= param is still appended if
+#                          `idp` is configured. Use this to override the auth endpoint
+#                          per domain without relying on the FEDERATION_CUSTOM_AUTH_URL env var.
 domains:
   # Most general pattern first (merged, then overridden by more specific entries below)
   - name: any domain
