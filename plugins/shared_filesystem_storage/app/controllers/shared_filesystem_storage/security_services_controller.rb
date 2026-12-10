@@ -28,6 +28,7 @@ module SharedFilesystemStorage
           security_service_params,
         )
       security_service.id = params[:id]
+      security_service.in_use = security_service_in_use?(params[:id])
 
       if security_service.save
         render json: security_service
@@ -61,6 +62,14 @@ module SharedFilesystemStorage
     end
 
     protected
+
+    # Security services in use are attached to at least one share network
+    def security_service_in_use?(id)
+      services
+        .shared_filesystem_storage
+        .share_networks(security_service_id: id)
+        .any?
+    end
 
     def security_service_params
       params.require(:security_service).permit(
