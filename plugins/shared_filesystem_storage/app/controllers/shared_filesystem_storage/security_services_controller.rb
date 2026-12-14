@@ -35,8 +35,6 @@ module SharedFilesystemStorage
       else
         render json: { errors: security_service.errors }
       end
-    rescue Elektron::Errors::ApiResponse => e
-      render json: { errors: e.message }, status: e.code
     end
 
     def create
@@ -71,6 +69,10 @@ module SharedFilesystemStorage
         .shared_filesystem_storage
         .share_networks(security_service_id: id)
         .any?
+    rescue Elektron::Errors::ApiResponse
+      # Manila validates the update again, so a failed lookup can safely
+      # default to false instead of wrongly rejecting a possible update.
+      false
     end
 
     def security_service_params
