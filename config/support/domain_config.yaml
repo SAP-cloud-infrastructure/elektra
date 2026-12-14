@@ -95,16 +95,13 @@
 #                                        analytics tracker and used as a key. (required)
 #                            location    Scope string selecting WHERE the banner renders.
 #                                        Must match the argument the view passes to
-#                                        render_banners, e.g. "identity:domain",
-#                                        "identity:project", "object_storage:ceph". (required)
-#                            variant     Markup style / partial to use. One of:
-#                                          callout          — bs-callout announcement box
-#                                          switcher-notice  — large Aurora-style notice w/ rocket
-#                                          switcher-banner  — icon + title + body + button
+#                                        render_banners, e.g. "identity:domain" or
+#                                        "identity:project". (required)
+#                            variant     Markup style / partial to use. Currently:
+#                                          callout  — announcement box with optional link
 #                                        An unknown variant renders nothing. (required)
 #                            text        Body copy of the banner. (required)
-#                            title       Optional heading (used by switcher-notice /
-#                                        switcher-banner; ignored by callout).
+#                            title       Optional heading.
 #                            link_url    Optional CTA link target. Supports placeholders
 #                                        substituted at render time: %REGION% (current region),
 #                                        %PROJECT_ID% (scoped project id, empty outside a

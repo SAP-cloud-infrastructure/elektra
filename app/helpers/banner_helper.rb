@@ -1,8 +1,6 @@
 module BannerHelper
   VARIANT_PARTIALS = {
     "callout" => "application/banners/callout",
-    "switcher-notice" => "application/banners/switcher_notice",
-    "switcher-banner" => "application/banners/switcher_banner",
   }.freeze
 
   def render_banners(location)
