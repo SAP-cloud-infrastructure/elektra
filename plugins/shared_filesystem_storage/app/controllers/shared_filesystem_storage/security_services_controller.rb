@@ -19,7 +19,10 @@ module SharedFilesystemStorage
     def show
       security_service =
         services.shared_filesystem_storage.find_security_service(params[:id])
-      render json: security_service
+      render json:
+               security_service.as_json.merge(
+                 "in_use" => security_service_in_use?(params[:id]),
+               )
     end
 
     def update
@@ -69,6 +72,10 @@ module SharedFilesystemStorage
         .shared_filesystem_storage
         .share_networks(security_service_id: id)
         .any?
+    rescue Elektron::Errors::ApiResponse
+      # Manila validates the update again, so a failed lookup can safely
+      # default to false instead of wrongly rejecting a possible update.
+      false
     end
 
     def security_service_params
