@@ -19,7 +19,10 @@ module SharedFilesystemStorage
     def show
       security_service =
         services.shared_filesystem_storage.find_security_service(params[:id])
-      render json: security_service
+      render json:
+               security_service.as_json.merge(
+                 "in_use" => security_service_in_use?(params[:id]),
+               )
     end
 
     def update
