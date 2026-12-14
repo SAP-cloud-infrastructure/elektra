@@ -31,6 +31,39 @@ RSpec.describe BannerHelper, type: :helper do
       expect(helper.send(:substitute_banner_urls, banner)["link_url"]).to eq("https://x//end")
     end
 
+    it "URL-encodes substituted segments" do
+      assign(:scoped_project_id, "a/b c")
+      assign(:scoped_domain_name, "d1")
+      allow(helper).to receive(:current_region).and_return("eu-de-1")
+      banner = { "link_url" => "https://x/%PROJECT_ID%" }
+      expect(helper.send(:substitute_banner_urls, banner)["link_url"]).to eq("https://x/a%2Fb+c")
+    end
+
+    it "drops a link_url with a non-http(s) scheme" do
+      assign(:scoped_project_id, "p1")
+      assign(:scoped_domain_name, "d1")
+      allow(helper).to receive(:current_region).and_return("eu-de-1")
+      banner = { "link_url" => "javascript:alert(1)" }
+      expect(helper.send(:substitute_banner_urls, banner)["link_url"]).to be_nil
+    end
+
+    it "keeps an http(s) link_url" do
+      assign(:scoped_project_id, "p1")
+      assign(:scoped_domain_name, "d1")
+      allow(helper).to receive(:current_region).and_return("eu-de-1")
+      banner = { "link_url" => "http://plain.example" }
+      expect(helper.send(:substitute_banner_urls, banner)["link_url"]).to eq("http://plain.example")
+    end
+
+    it "skips a banner that has no text" do
+      dc = instance_double(DomainConfig, banners: [
+        { "id" => "s", "location" => "identity:domain", "variant" => "callout", "link_url" => "https://x" },
+      ])
+      assign(:domain_config, dc)
+      allow(helper).to receive(:current_region).and_return("eu-de-1")
+      expect(helper.render_banners("identity:domain").strip).to eq("")
+    end
+
     it "renders a callout banner with text and optional link" do
       dc = instance_double(DomainConfig, banners: [
         { "id" => "s", "location" => "identity:domain", "variant" => "callout",
