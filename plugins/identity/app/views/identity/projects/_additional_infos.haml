@@ -48,13 +48,7 @@
         here
 
 -# BANNER
-- unless @scoped_domain_name.start_with?("iaas")
-  - if Time.current <= Time.zone.parse("2025-12-19 23:59:59")
-    .bs-callout.bs-callout-info-cta.bs-callout-emphasize.u-margin-top-normal
-      = image_tag "sci_logo_external_white.svg", alt: "SAP Cloud Infrastructure", class: "bs-callout-image"
-      %p
-        Your feedback is essential to shaping the future of the SAP Cloud Infrastructure (SCI) platform. This short, confidential survey will help us improve SCI to better meet your needs - let's get started! 
-      %a{href: "https://employeeexperience.surveys.sap.com/jfe/form/SV_6DtUh3mnElq4i3Q", target: "_blank"} Click here to go to survey
+= render_banners("identity:project")
 
 
 - if !@domain_config&.feature_hidden?('new_dashboard_banner')

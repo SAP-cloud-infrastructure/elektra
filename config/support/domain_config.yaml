@@ -88,6 +88,40 @@
 #                          WebSSO auth URL entirely. The &idp= param is still appended if
 #                          `idp` is configured. Use this to override the auth endpoint
 #                          per domain without relying on the FEDERATION_CUSTOM_AUTH_URL env var.
+#   banners                List of banner definitions rendered in any view that calls
+#                          `render_banners("<location>")` (BannerHelper). Each banner is a
+#                          map with these keys:
+#                            id          Stable identifier. Passed to the outbound-navigation
+#                                        analytics tracker and used as a key. (required)
+#                            location    Scope string selecting WHERE the banner renders.
+#                                        Must match the argument the view passes to
+#                                        render_banners, e.g. "identity:domain",
+#                                        "identity:project", "object_storage:ceph". (required)
+#                            variant     Markup style / partial to use. One of:
+#                                          callout          — bs-callout announcement box
+#                                          switcher-notice  — large Aurora-style notice w/ rocket
+#                                          switcher-banner  — icon + title + body + button
+#                                        An unknown variant renders nothing. (required)
+#                            text        Body copy of the banner. (required)
+#                            title       Optional heading (used by switcher-notice /
+#                                        switcher-banner; ignored by callout).
+#                            link_url    Optional CTA link target. Supports placeholders
+#                                        substituted at render time: %REGION% (current region),
+#                                        %PROJECT_ID% (scoped project id, empty outside a
+#                                        project scope), %DOMAIN_NAME% (scoped domain name).
+#                                        If omitted, no CTA link is shown.
+#                            link_label  Optional CTA link text (defaults to a generic label
+#                                        when link_url is set without one).
+#                            start_date  Optional inclusive lower bound (Time.zone.parse-able
+#                                        string). Banner is hidden before it.
+#                            end_date    Optional inclusive upper bound. Banner is hidden
+#                                        after it. Unparseable dates are ignored (fail open).
+#                          NOTE: `banners` follows the same whole-key merge as every other
+#                          option — a more specific matching entry REPLACES the inherited
+#                          list (entries are not concatenated). To show no banners for a
+#                          domain, set `banners: []` on a matching specific entry. A view
+#                          that calls render_banners for a location with no configured
+#                          banner simply renders nothing (never an error).
 domains:
   # Most general pattern first (merged, then overridden by more specific entries below)
   - name: any domain
@@ -110,6 +144,38 @@ domains:
     oidc_provider: false
     disabled_features:
       - group_management
+    # Example banners — one per variant. Remove or adapt per deployment.
+    banners:
+      # "callout": simple announcement box with an optional external link.
+      # Shown on the identity domain overview page.
+      - id: demo_survey_banner
+        location: "identity:domain"
+        variant: callout
+        text: "Help shape the platform — take our short feedback survey."
+        link_url: "https://example.com/survey"
+        link_label: "Open the survey"
+        # Visible only until this date (inclusive). Drop start_date/end_date
+        # for an always-on banner.
+        end_date: "2099-12-31 23:59:59"
+      # "switcher-notice": large Aurora-style notice with a rocket icon.
+      # Shown on the identity project page. The link uses %REGION% / %PROJECT_ID%
+      # placeholders that are filled in at render time.
+      - id: demo_new_dashboard_banner
+        location: "identity:project"
+        variant: switcher-notice
+        title: "New Dashboard in Development"
+        text: "We are building Aurora, an all-new dashboard. Preview early-access features there."
+        link_url: "https://dashboard-aurora.%REGION%.cloud.sap/projects/%PROJECT_ID%"
+        link_label: "Have a Look"
+      # "switcher-banner": compact icon + title + body + button.
+      # Shown on the Object Storage Ceph page.
+      - id: demo_ceph_banner
+        location: "object_storage:ceph"
+        variant: switcher-banner
+        title: "Want S3-compliant Ceph?"
+        text: "Preview fully S3-compatible access to Ceph Object Storage in Aurora."
+        link_url: "https://dashboard-aurora.%REGION%.cloud.sap/projects/%PROJECT_ID%/storage/ceph/buckets"
+        link_label: "Have a Peek"
 
   # More specific pattern (overrides "any domain" on conflicting keys)
   - name: marioworld
@@ -138,6 +204,9 @@ domains:
     idp: "https://mario.world.corp"
     idp_name: "sap-ias"
     federation_protocol: "openid"
+    # `banners` here REPLACES the inherited list from "any domain" (whole-key
+    # merge). An empty list means this domain shows no banners at all.
+    banners: []
 
   # Most specific pattern last (wins over all matching entries above)
   - name: marioworld-and-luigi

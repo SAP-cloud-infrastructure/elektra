@@ -121,7 +121,51 @@ class DomainConfig
     @domain_config.fetch('group_management', false)
   end
 
+  # Returns banner config hashes for the given location whose optional
+  # [start_date, end_date] window currently includes the current time.
+  # Placeholder substitution and rendering are the view layer's job.
+  def banners(location)
+    @domain_config.fetch('banners', [])
+      .select { |b| b['location'].to_s == location.to_s }
+      .select { |b| banner_in_time_window?(b) }
+  end
+
   private
+
+  def banner_in_time_window?(banner)
+    now = current_time
+    start_ok = within_bound?(banner['start_date']) { |t| now >= t }
+    end_ok   = within_bound?(banner['end_date'])   { |t| now <= t }
+    start_ok && end_ok
+  end
+
+  # Time.current (ActiveSupport, zone-aware) in the full Rails app;
+  # falls back to Time.now in the bare unit-test context.
+  def current_time
+    Time.respond_to?(:current) ? Time.current : Time.now
+  end
+
+  # Parses the bound and yields it to the comparison block.
+  # Missing bound => true. Unparseable bound => true (fail open) + warn.
+  # Uses Time.zone when available (full Rails), falls back to Time.parse.
+  def within_bound?(value)
+    return true if value.nil? || value.to_s.strip.empty?
+    parsed = parse_time(value.to_s)
+    return yield(parsed) if parsed
+    Rails.logger.warn("DomainConfig: unparseable banner date #{value.inspect}, ignoring bound")
+    true
+  rescue ArgumentError
+    Rails.logger.warn("DomainConfig: unparseable banner date #{value.inspect}, ignoring bound")
+    true
+  end
+
+  def parse_time(value)
+    if Time.respond_to?(:zone) && Time.zone
+      Time.zone.parse(value)
+    else
+      Time.parse(value)
+    end
+  end
 
   def find_config(domains_config, scoped_domain_name)
     # Find all domain configs that match the scoped_domain_name using regex
