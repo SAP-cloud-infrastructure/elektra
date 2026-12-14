@@ -35,6 +35,8 @@ module SharedFilesystemStorage
       else
         render json: { errors: security_service.errors }
       end
+    rescue Elektron::Errors::ApiResponse => e
+      render json: { errors: e.message }, status: e.code
     end
 
     def create
