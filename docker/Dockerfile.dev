@@ -1,7 +1,5 @@
 FROM keppel.eu-de-2.cloud.sap/ccloud-dockerhub-mirror/library/ruby:3.4.13-alpine3.23
 
-LABEL source_repository="https://github.wdf.sap.corp/monsoon/workspaces/tree/master/environments/elektra"
-
 ENV GIT_SSL_NO_VERIFY=true
 ENV GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no" 
 ENV TZ="Europe/Berlin"
