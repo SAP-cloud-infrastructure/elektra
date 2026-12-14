@@ -144,7 +144,7 @@ domains:
     oidc_provider: false
     disabled_features:
       - group_management
-    # Example banners — one per variant. Remove or adapt per deployment.
+    # Example banner. Remove or adapt per deployment.
     banners:
       # "callout": simple announcement box with an optional external link.
       # Shown on the identity domain overview page.
@@ -157,25 +157,6 @@ domains:
         # Visible only until this date (inclusive). Drop start_date/end_date
         # for an always-on banner.
         end_date: "2099-12-31 23:59:59"
-      # "switcher-notice": large Aurora-style notice with a rocket icon.
-      # Shown on the identity project page. The link uses %REGION% / %PROJECT_ID%
-      # placeholders that are filled in at render time.
-      - id: demo_new_dashboard_banner
-        location: "identity:project"
-        variant: switcher-notice
-        title: "New Dashboard in Development"
-        text: "We are building Aurora, an all-new dashboard. Preview early-access features there."
-        link_url: "https://dashboard-aurora.%REGION%.cloud.sap/projects/%PROJECT_ID%"
-        link_label: "Have a Look"
-      # "switcher-banner": compact icon + title + body + button.
-      # Shown on the Object Storage Ceph page.
-      - id: demo_ceph_banner
-        location: "object_storage:ceph"
-        variant: switcher-banner
-        title: "Want S3-compliant Ceph?"
-        text: "Preview fully S3-compatible access to Ceph Object Storage in Aurora."
-        link_url: "https://dashboard-aurora.%REGION%.cloud.sap/projects/%PROJECT_ID%/storage/ceph/buckets"
-        link_label: "Have a Peek"
 
   # More specific pattern (overrides "any domain" on conflicting keys)
   - name: marioworld
