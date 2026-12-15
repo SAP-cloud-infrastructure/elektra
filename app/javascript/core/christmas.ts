@@ -174,7 +174,7 @@ class Snowfall {
 
   private isEnabled(): boolean {
     const stored = localStorage.getItem(this.STORAGE_KEY)
-    return stored === null ? true : stored === "true"
+    return stored === null ? false : stored === "true"
   }
 
   private setEnabled(enabled: boolean): void {

@@ -1,3 +1,4 @@
+require 'time'
 require_relative '../../config/initializers/domain_config'
 
 test_config = {
@@ -19,7 +20,17 @@ test_config = {
       'dns_c_subdomain' => true,
       'check_cidr_range' => true,
       'oidc_provider' => true,
-      'terms_of_use_name' => 'actual_terms'
+      'terms_of_use_name' => 'actual_terms',
+      'banners' => [
+        { 'id' => 'survey', 'location' => 'identity:domain', 'variant' => 'callout', 'text' => 'Survey' },
+        { 'id' => 'aurora', 'location' => 'identity:project', 'variant' => 'switcher-notice', 'text' => 'Aurora' },
+        { 'id' => 'past', 'location' => 'identity:domain', 'variant' => 'callout', 'text' => 'Old',
+          'end_date' => '2000-01-01 00:00:00' },
+        { 'id' => 'future', 'location' => 'identity:domain', 'variant' => 'callout', 'text' => 'Soon',
+          'start_date' => '2999-01-01 00:00:00' },
+        { 'id' => 'bad', 'location' => 'identity:domain', 'variant' => 'callout', 'text' => 'Bad',
+          'end_date' => 'not-a-date' }
+      ]
     },
     {
       'name' => 'marioworld',
@@ -48,7 +59,8 @@ test_config = {
       'check_cidr_range' => false,
       'federation' => true,
       'oidc_provider' => false,
-      'idp' => 'https://mario.world.corp'
+      'idp' => 'https://mario.world.corp',
+      'banners' => []
     },
     {
       'name' => 'marioworld-and-luigi',
@@ -66,7 +78,7 @@ describe DomainConfig do
     unless defined?(Rails)
       stub_const('Rails', double('Rails'))
     end
-    allow(Rails).to receive(:logger).and_return(double('Logger', debug: nil, info: nil))
+    allow(Rails).to receive(:logger).and_return(double('Logger', debug: nil, info: nil, warn: nil))
   end
 
   it 'contains a class variable domain_config_file' do
@@ -232,6 +244,51 @@ describe DomainConfig do
         config = DomainConfig.new('marioworld-and-luigi-test')
         expect(config.feature_hidden?('documentation')).to be true # from marioworld domain config
         expect(config.feature_hidden?('support')).to be false # re-enabled via enabled_features
+      end
+    end
+
+    describe '#banners' do
+      it 'returns banners matching the location' do
+        config = DomainConfig.new('regular-domain')
+        ids = config.banners('identity:domain').map { |b| b['id'] }
+        expect(ids).to include('survey')
+        expect(ids).not_to include('aurora') # different location
+      end
+
+      it 'excludes banners whose end_date has passed' do
+        config = DomainConfig.new('regular-domain')
+        expect(config.banners('identity:domain').map { |b| b['id'] }).not_to include('past')
+      end
+
+      it 'excludes banners whose start_date is in the future' do
+        config = DomainConfig.new('regular-domain')
+        expect(config.banners('identity:domain').map { |b| b['id'] }).not_to include('future')
+      end
+
+      it 'includes a banner at the exact end_date boundary (inclusive)' do
+        config = DomainConfig.new('regular-domain')
+        now = Time.parse('2500-06-01 12:00:00')
+        allow(Time).to receive(:current).and_return(now)
+        config.instance_variable_set(:@domain_config,
+          { 'banners' => [{ 'id' => 'edge', 'location' => 'x', 'end_date' => '2500-06-01 12:00:00' }] })
+        expect(config.banners('x').map { |b| b['id'] }).to include('edge')
+      end
+
+      it 'includes (fails open on) a banner with an unparseable date and warns' do
+        expect(Rails.logger).to receive(:warn)
+        config = DomainConfig.new('regular-domain')
+        expect(config.banners('identity:domain').map { |b| b['id'] }).to include('bad')
+      end
+
+      it 'replaces the inherited list for a more specific domain' do
+        config = DomainConfig.new('marioworld-domain')
+        expect(config.banners('identity:domain')).to eq([])
+      end
+
+      it 'returns [] when no banners key is present' do
+        config = DomainConfig.new('regular-domain')
+        config.instance_variable_set(:@domain_config, {})
+        expect(config.banners('identity:domain')).to eq([])
       end
     end
 

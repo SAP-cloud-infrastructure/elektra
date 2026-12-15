@@ -1,0 +1,6 @@
+.bs-callout.bs-callout-info-cta.bs-callout-emphasize.bs-callout-announcement
+  - if banner["title"].present?
+    %h4= banner["title"]
+  %p= banner["text"]
+  - if banner["link_url"].present?
+    %a{ href: banner["link_url"], target: "_blank", onclick: track_outbound_navigation_js(banner["id"]), data: { turbo: false } }= banner["link_label"].presence || "Learn more"
