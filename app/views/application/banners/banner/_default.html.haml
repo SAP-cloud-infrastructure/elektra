@@ -1,0 +1,8 @@
+.banner-compact.banner-compact--default
+  .banner-compact__text
+    - if banner["title"].present?
+      %span.banner-compact__title= banner["title"]
+    %span.banner-compact__body= banner["text"]
+  - if banner["link_url"].present?
+    .banner-compact__button-wrap
+      %a.banner-compact__button{ href: banner["link_url"], target: "_blank", onclick: track_outbound_navigation_js(banner["id"]), data: { turbo: false } }= banner["link_label"].presence || "Learn more"

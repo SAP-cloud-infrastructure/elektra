@@ -1,7 +1,13 @@
 module BannerHelper
-  VARIANT_PARTIALS = {
-    "callout" => "application/banners/callout",
+  # Supported banner variants (structure) and the styles (theme) each one offers.
+  # Each combination maps to a flat partial app/views/application/banners/<variant>/_<style>.html.haml.
+  BANNER_VARIANTS = {
+    "callout" => %w[default],
+    "notice" => %w[default aurora],
+    "banner" => %w[default aurora],
   }.freeze
+
+  DEFAULT_STYLE = "default".freeze
 
   ALLOWED_LINK_SCHEMES = %w[http https].freeze
 
@@ -9,9 +15,9 @@ module BannerHelper
     return "".html_safe unless @domain_config
 
     rendered = @domain_config.banners(location).map do |banner|
-      partial = VARIANT_PARTIALS[banner["variant"].to_s]
-      next unless partial
       next if banner["text"].to_s.strip.empty?
+      partial = banner_partial(banner)
+      next unless partial
       render partial: partial, locals: { banner: substitute_banner_urls(banner) }
     end.compact
 
@@ -19,6 +25,19 @@ module BannerHelper
   end
 
   private
+
+  # Resolves a banner to its "application/banners/<variant>/<style>" partial,
+  # or nil when the variant is unknown or the style is not offered by the variant.
+  def banner_partial(banner)
+    variant = banner["variant"].to_s
+    styles = BANNER_VARIANTS[variant]
+    return nil unless styles
+
+    style = banner["style"].to_s.presence || DEFAULT_STYLE
+    style = DEFAULT_STYLE unless styles.include?(style)
+
+    "application/banners/#{variant}/#{style}"
+  end
 
   def substitute_banner_urls(banner)
     return banner unless banner["link_url"]

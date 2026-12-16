@@ -1,0 +1,76 @@
+// Neutral default theme for the configurable domain banners
+// (BannerHelper / app/views/application/banners/*).
+//
+// The `notice` and `banner` variants always carry the generic base classes
+// `banner-notice` / `banner-compact` plus a theme modifier `--<style>`.
+// The `aurora` theme additionally gets the `switcher-*` classes, which are
+// styled in `_aurora_migration.scss`. This file provides the neutral
+// `--default` look (subtle grays, bordered box, no icon).
+
+.banner-notice--default,
+.banner-compact--default {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid $light-gray;
+  border-radius: 4px;
+  background: #fafafa;
+  color: $dark-gray;
+}
+
+// notice: stacked heading + paragraphs + button
+.banner-notice--default {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  .banner-notice__header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .banner-notice__title {
+    margin: 0;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .banner-notice__text {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .banner-notice__button {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+  }
+}
+
+// compact: inline body + trailing button
+.banner-compact--default {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+
+  .banner-compact__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  .banner-compact__title {
+    font-weight: 700;
+    color: #333;
+  }
+
+  .banner-compact__button-wrap {
+    margin-left: auto;
+  }
+}
