@@ -97,11 +97,19 @@
 #                                        Must match the argument the view passes to
 #                                        render_banners, e.g. "identity:domain" or
 #                                        "identity:project". (required)
-#                            variant     Markup style / partial to use. Currently:
+#                            variant     Markup style / partial to use. One of:
 #                                          callout  — announcement box with optional link
+#                                          notice   — prominent notice with heading, up to
+#                                                     two paragraphs (text, text2) and a button
+#                                          banner   — compact icon + title + body + button
 #                                        An unknown variant renders nothing. (required)
 #                            text        Body copy of the banner. (required)
+#                            text2       Optional second paragraph (notice variant only).
 #                            title       Optional heading.
+#                            style       Optional visual theme for the notice/banner
+#                                        variants. "default" (neutral box, no icon) when
+#                                        omitted; "aurora" applies the SCI/Aurora look with
+#                                        the rocket icon. (ignored by callout)
 #                            link_url    Optional CTA link target. Supports placeholders
 #                                        substituted at render time: %REGION% (current region),
 #                                        %PROJECT_ID% (scoped project id, empty outside a
@@ -141,7 +149,7 @@ domains:
     oidc_provider: false
     disabled_features:
       - group_management
-    # Example banner. Remove or adapt per deployment.
+    # Example banners — one per variant. Remove or adapt per deployment.
     banners:
       # "callout": simple announcement box with an optional external link.
       # Shown on the identity domain overview page.
@@ -154,6 +162,25 @@ domains:
         # Visible only until this date (inclusive). Drop start_date/end_date
         # for an always-on banner.
         end_date: "2099-12-31 23:59:59"
+      # "notice": prominent notice with heading, up to two paragraphs and a
+      # button. Shown on the identity project page. The link supports the
+      # %REGION% / %PROJECT_ID% / %DOMAIN_NAME% placeholders.
+      - id: demo_notice_banner
+        location: "identity:project"
+        variant: notice
+        title: "Example notice"
+        text: "First paragraph of the notice."
+        text2: "Optional second paragraph."
+        link_url: "https://example.com/more"
+        link_label: "Learn more"
+      # "banner": compact icon + title + body + button.
+      - id: demo_banner_banner
+        location: "object_storage:ceph"
+        variant: banner
+        title: "Example banner"
+        text: "Short body text for the compact banner variant."
+        link_url: "https://example.com/preview"
+        link_label: "Take a look"
 
   # More specific pattern (overrides "any domain" on conflicting keys)
   - name: marioworld

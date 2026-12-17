@@ -1,0 +1,9 @@
+.banner-notice.banner-notice--default
+  - if banner["title"].present?
+    .banner-notice__header
+      %p.banner-notice__title= banner["title"]
+  %p.banner-notice__text= banner["text"]
+  - if banner["text2"].present?
+    %p.banner-notice__text= banner["text2"]
+  - if banner["link_url"].present?
+    %a.banner-notice__button{ href: banner["link_url"], target: "_blank", onclick: track_outbound_navigation_js(banner["id"]), data: { turbo: false } }= banner["link_label"].presence || "Learn more"
