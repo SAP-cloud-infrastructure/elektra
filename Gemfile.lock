@@ -436,7 +436,7 @@ GEM
     psych (5.5.0)
       date
       stringio
-    puma (7.2.1)
+    puma (7.2.3)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.8)
@@ -642,7 +642,7 @@ DEPENDENCIES
   prettier
   prometheus-client
   pry-rails
-  puma (= 7.2.1)
+  puma (= 7.2.3)
   rack (>= 3.2.6)
   rack-session (>= 2.1.2)
   rails (= 8.1.4.1)
